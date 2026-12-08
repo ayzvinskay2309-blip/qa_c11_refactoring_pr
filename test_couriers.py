@@ -11,18 +11,7 @@ from api_client import CourierAPIClient
 load_dotenv()
 
 
-@pytest.fixture
-def api_client():
-    return CourierAPIClient(
-        os.environ["API_BASE_URL"],
-        os.environ["AUTH_TOKEN"],
-    )
-import requests
-from dotenv import load_dotenv
 
-from api_client import CourierAPIClient
-
-load_dotenv()
 
 
 @pytest.fixture
