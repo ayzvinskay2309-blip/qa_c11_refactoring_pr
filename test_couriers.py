@@ -1,16 +1,10 @@
 """
-Тесты для класса CourierAPIClient из api_client.py.
-Переписаны с процедурных хелперов helpers.py на использование класса.
+Тесты для процедурных хелперов из helpers.py.
+Необъодимо переписать их под использование класса CourierAPIClient.
 """
-import os
-
 import pytest
 import requests
-from dotenv import load_dotenv
-
-from api_client import CourierAPIClient
-
-load_dotenv()
+from helpers import get_courier_by_id, create_courier, delete_courier
 
 
 @pytest.fixture
@@ -23,37 +17,28 @@ def new_courier_data():
     }
 
 
-@pytest.fixture
-def client():
-    """Экземпляр CourierAPIClient с данными из окружения."""
-    return CourierAPIClient(
-        base_url=os.getenv("API_BASE_URL", "http://127.0.0.1:5001/api"),
-        auth_token=os.getenv("AUTH_TOKEN", "test_token_123"),
-    )
-
-
 @pytest.mark.usefixtures("fake_server")
-class TestCourierAPIClient:
-    """Тесты для классового клиента API."""
+class TestCourierHelpers:
+    """Тесты для процедурных хелперов."""
 
-    def test_get_courier_by_id(self, client):
+    def test_get_courier_by_id(self):
         """Получение курьера с id=1 (зашит в fake_api)."""
-        courier = client.get_courier_by_id(1)
+        courier = get_courier_by_id(1)
         assert courier["id"] == 1
         assert courier["first_name"] == "Иван"
 
-    def test_create_courier(self, client, new_courier_data):
+    def test_create_courier(self, new_courier_data):
         """Создание нового курьера."""
-        result = client.create_courier(new_courier_data)
+        result = create_courier(new_courier_data)
         assert "id" in result
         assert result["first_name"] == "Мария"
 
-    def test_get_nonexistent_courier_raises(self, client):
+    def test_get_nonexistent_courier_raises(self):
         """Запрос несуществующего курьера вызывает ошибку 404."""
         with pytest.raises(requests.exceptions.HTTPError):
-            client.get_courier_by_id(99999)
+            get_courier_by_id(99999)
 
-    def test_delete_courier(self, client):
+    def test_delete_courier(self):
         """Удаление курьера с id=2 (зашит в fake_api)."""
-        result = client.delete_courier(2)
+        result = delete_courier(2)
         assert result == {"status": "deleted"}
